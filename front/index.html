@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VISA Londrina — Sistema de Licenciamento Sanitário</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+
+  <!-- ── estilos extras para logout / itens ocultos por role ── -->
+  <style>
+    /* botão de logout no rodapé da sidebar */
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: rgba(255,255,255,.5);
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .logout-btn:hover {
+      background: rgba(220,38,38,.18);
+      color: #FCA5A5;
+    }
+    .logout-btn svg { flex-shrink: 0; }
+
+    /* itens de nav escondidos por role são removidos via JS;
+       esta classe serve de fallback visual */
+    .nav-item.hidden-by-role { display: none; }
+
+    /* indicador de role no avatar */
+    .user-role-badge {
+      font-size: .6rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-top: 2px;
+    }
+    .role-analista { background: #2F7ED8; color: #fff; }
+    .role-empresa  { background: #15803D; color: #fff; }
+    .role-admin    { background: #7C3AED; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-mark">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="#1A56A5"/>
+          <path d="M8 16 L16 8 L24 16 L20 16 L20 24 L12 24 L12 16 Z" fill="white" opacity="0.9"/>
+          <circle cx="16" cy="15" r="3" fill="#1A56A5"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">VISA</span>
+        <span class="logo-sub">Londrina</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Fechar menu">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M15 5L5 15M5 5l10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <span class="nav-label">Principal</span>
+        <a href="#" class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard', event)">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+          Painel Geral
+        </a>
+        <!-- visível para ANALISTA e ADMIN -->
+        <a href="#" class="nav-item" data-page="processos" data-roles="ANALISTA,ADMIN" onclick="navigateTo('processos', event)">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M4 4h12M4 8h12M4 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="15" cy="14" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M17.1 16.1l1.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Processos
+        </a>
+        <!-- visível para EMPRESA e ADMIN -->
+        <a href="#" class="nav-item" data-page="novo-processo" data-roles="EMPRESA,ADMIN" onclick="navigateTo('novo-processo', event)">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v8M6 10h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Novo Processo
+        </a>
+        <!-- público — todos os roles -->
+        <a href="#" class="nav-item" data-page="validar-contrato" onclick="navigateTo('validar-contrato', event)">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M5 3h10a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5"/><path d="M7 8h6M7 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 15l1.5 1.5L16 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Validar Contrato
+        </a>
+      </div>
+
+      <!-- grupo visível só para ANALISTA e ADMIN -->
+      <div class="nav-group" id="navGroupAnalista" data-roles="ANALISTA,ADMIN">
+        <span class="nav-label">Analista</span>
+        <a href="#" class="nav-item" data-page="fila-analise" onclick="navigateTo('fila-analise', event)">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h14M3 15h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Fila de Análise
+        </a>
+        <a href="#" class="nav-item" data-page="indicadores" onclick="navigateTo('indicadores', event)">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M3 15L7 9l4 3 3-5 3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="2" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+          Indicadores
+        </a>
+      </div>
+    </nav>
+
+    <!-- rodapé do sidebar: avatar dinâmico + logout -->
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="userAvatar">??</div>
+        <div class="user-info">
+          <span class="user-name" id="userName">—</span>
+          <span class="user-role" id="userRoleLabel">—</span>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="fazerLogout()" title="Sair do sistema">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Sair do sistema
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrapper" id="mainWrapper">
+
+    <header class="topbar">
+      <button class="menu-open-btn" id="menuOpenBtn" onclick="openSidebar()" title="Abrir menu">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="topbar-breadcrumb" id="topbarBreadcrumb">Painel Geral</div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Notificações" onclick="showNotificacoes()">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2a6 6 0 00-6 6v3l-1.5 2.5h15L16 11V8a6 6 0 00-6-6z" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 17a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="badge" id="notifBadge">3</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content" id="pageContent">
+      <!-- conteúdo injetado via JS -->
+    </main>
+
+  </div>
+
+  <!-- ── MODAL DETALHES DO PROCESSO ── -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()" id="modalContent">
+      <!-- injetado via JS -->
+    </div>
+  </div>
+
+  <!-- ── TOAST ── -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
